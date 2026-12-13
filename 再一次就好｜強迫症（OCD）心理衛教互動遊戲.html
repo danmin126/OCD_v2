@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>再一次就好｜強迫症（OCD）心理衛教互動遊戲</title>
+<meta name="claude:search" content="以第一人稱點擊式互動體驗，呈現強迫症（OCD）患者從早到晚的一天。玩家透過按鈕在洗手、檢查等強迫行為與忍耐之間選擇，同時觀察焦慮感與病識感變化。結局提供統計與心理衛教，類似互動小說或敘事遊戲。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--a:0;--ink:#ece6df;--mute:#a79e95;--bg:#14110f;--acc:#c8473b;--ok:#7fb59a;box-sizing:border-box}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","PMingLiU",serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#cam{position:absolute;inset:-4%;animation:breathe 5s ease-in-out infinite alternate}
+#cam.ride{animation:ride .5s ease-in-out infinite alternate}
+#scene{position:absolute;inset:0;animation:push 14s linear forwards}
+#scene svg{width:100%;height:100%;display:block}
+@keyframes breathe{from{transform:translate(0,0) rotate(0)}to{transform:translate(0,6px) rotate(.25deg)}}
+@keyframes ride{from{transform:translate(-5px,-4px) rotate(-.4deg)}to{transform:translate(5px,5px) rotate(.4deg)}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.12)}}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 calc(60px + 220px*var(--a)) calc(10px + 40px*var(--a)) rgba(150,10,10,calc(var(--a)*.95))}
+#blur{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(calc(var(--a)*7px));-webkit-backdrop-filter:blur(calc(var(--a)*7px));-webkit-mask:radial-gradient(ellipse at center,transparent 35%,#000 95%);mask:radial-gradient(ellipse at center,transparent 35%,#000 95%)}
+#fade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .8s;pointer-events:none}
+.lid{position:absolute;left:-10%;width:120%;height:60%;background:#000;z-index:20;pointer-events:none}
+#lt{top:0;border-radius:0 0 50% 50%/0 0 30% 30%}
+#lb{bottom:0;border-radius:50% 50% 0 0/30% 30% 0 0}
+.open #lt{animation:lt 3.2s ease-in-out forwards}
+.open #lb{animation:lb 3.2s ease-in-out forwards}
+@keyframes lt{0%{transform:translateY(0)}35%{transform:translateY(-25%)}50%{transform:translateY(-15%)}100%{transform:translateY(-105%)}}
+@keyframes lb{0%{transform:translateY(0)}35%{transform:translateY(25%)}50%{transform:translateY(15%)}100%{transform:translateY(105%)}}
+.open #cam{animation:focus 3.2s ease-out,breathe 5s ease-in-out infinite alternate}
+@keyframes focus{from{filter:blur(18px)}to{filter:blur(0)}}
+#hand{position:absolute;left:50%;bottom:0;width:min(46vw,260px);transform:translate(-50%,110%);z-index:5;pointer-events:none;text-align:center}
+#hand.go{animation:reach 1.5s ease-in-out}
+@keyframes reach{0%{transform:translate(-50%,110%)}35%,65%{transform:translate(-50%,-10%)}100%{transform:translate(-50%,110%)}}
+#hand .prop{font-size:min(14vw,64px);display:block;animation:wob .3s infinite alternate}
+@keyframes wob{to{transform:translateX(8px)}}
+#hud{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);padding:0 14px;z-index:10}
+.meter{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.meter b{font-weight:400;width:4.5em}
+.bar{flex:1;height:6px;background:#ffffff1f;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .6s}
+#iB{background:var(--ok)}#aB{background:var(--acc)}
+#bottom{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(transparent,#000d 28%)}
+#txt{min-height:5.2em;max-width:760px;margin:0 auto;padding:36px 4px 10px;font-size:clamp(15px,2.3vw,19px);line-height:1.75}
+#txt .who{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+#txt.os{font-style:italic;color:#f1d9c9}
+#btns{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:10px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2a2420e6;border:1px solid #ffffff40;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){background:#3b322c;border-color:#fff9}
+button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+#am{margin:4px auto 0;max-width:760px}
+#breath{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;background:#300a;font-size:26px;text-align:center}
+#breath span{font-size:64px;display:block}
+#start,#end{position:absolute;inset:0;z-index:40;background:#0b0908;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto}
+#start h1{font-size:clamp(30px,6vw,52px);font-weight:600;margin:0 0 12px;letter-spacing:.12em}
+#start p{color:var(--mute);max-width:30em;line-height:1.8;margin:0 0 24px}
+#end{display:none;justify-content:flex-start;align-items:center}
+#end .w{max-width:640px;text-align:left;line-height:1.85}
+#end h2{font-size:26px;margin:20px 0 6px}
+#end h3{font-size:17px;margin:22px 0 4px;color:var(--ok)}
+.st{display:flex;gap:12px}.st div{flex:1;background:#ffffff12;border-radius:8px;padding:12px;text-align:center;font-size:13px;color:var(--mute)}
+.st em{display:block;font-style:normal;font-size:34px;color:var(--ink)}
+#ph{display:none;position:absolute;left:50%;top:44px;transform:translateX(-50%);width:min(88vw,340px);max-height:44vh;overflow:auto;background:#fafafa;color:#111;border-radius:18px;border:6px solid #111;z-index:9;font:13px/1.5 sans-serif;padding:10px 12px;font-style:normal}#ph p{margin:2px 0 8px}#fl{display:none;position:absolute;inset:0;z-index:25;background:#000b;align-items:center;justify-content:center;font-size:clamp(20px,5vw,34px);filter:blur(1.2px);text-align:center;padding:20px}
+#scene svg{animation:sw .7s}@keyframes sw{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#scene,#cam{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="cam"><div id="scene"></div></div>
+ <div id="hand"><span class="prop" id="prop"></span>
+  <svg viewBox="0 0 120 140"><g fill="#e0b190" stroke="#a97a5c" stroke-width="2"><rect x="18" y="20" width="18" height="62" rx="9"/><rect x="40" y="8" width="18" height="70" rx="9"/><rect x="62" y="12" width="18" height="68" rx="9"/><rect x="84" y="26" width="17" height="56" rx="8.5"/><rect x="20" y="62" width="82" height="78" rx="26"/></g></svg></div>
+ <div id="vig"></div><div id="blur"></div>
+ <div id="hud">
+  <div class="meter"><b>病識感</b><div class="bar"><i id="iB"></i></div><span id="iV">10%</span></div>
+ </div>
+ <div id="bottom">
+  <div id="txt"></div><div id="btns"></div>
+  <div class="meter" id="am"><b>焦慮感</b><div class="bar"><i id="aB"></i></div><span id="aV">0%</span></div>
+ </div>
+ <div class="lid" id="lt"></div><div class="lid" id="lb"></div>
+ <div id="ph"></div><div id="fl"></div><div id="fade"></div>
+ <div id="breath"><span>🫁</span>先停下來，深呼吸一下<div id="cnt" style="font-size:48px;margin-top:10px">3</div></div>
+ <div id="start"><h1>再一次就好</h1><p>這是一段第一人稱的互動體驗，沒有移動與鏡頭操控，只有選擇。內容涉及強迫症患者的焦慮與自責，請在方便的環境下遊玩，建議開啟聲音。</p><button id="go">閉上眼，開始</button></div>
+ <div id="end"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let A=0,I=0,comp=0,res=0,locked=false,ac=null,gain=null,PK={},curLb='早餐',curBg='room',H=[],helped=0;
+const cl=v=>Math.max(0,Math.min(100,v));
+function upd(){$('iB').style.width=I+'%';$('aB').style.width=A+'%';$('iV').textContent=Math.round(I)+'%';$('aV').textContent=Math.round(A)+'%';document.documentElement.style.setProperty('--a',A/100);H.push([A,I])}
+function addA(d){if(!d)return;d=d*(.8+Math.random()*.4);A=cl(A+d);PK[curLb]=Math.max(PK[curLb]||0,A);upd();if(A>=100)lockout()}
+function addI(d){if(!d)return;I=cl(I+d);upd();tip(d>0?'病識感 +':'病識感 -')}
+function tip(t){let e=document.getElementById('tp');if(!e){e=document.createElement('div');e.id='tp';e.style.cssText='position:absolute;top:44px;right:16px;z-index:12;font-size:14px;color:#cfe9dc;transition:opacity 1s;opacity:0;pointer-events:none';$('stage').appendChild(e)}e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1400)}
+function lockout(){locked=true;setBtns(true);$('breath').style.display='flex';let n=3;$('cnt').textContent=n;const t=setInterval(()=>{n--;A=Math.max(70,A-10);upd();$('cnt').textContent=n;if(n<=0){clearInterval(t);$('breath').style.display='none';A=70;locked=false;upd();setBtns(false)}},1000)}
+function setBtns(d){document.querySelectorAll('#btns button').forEach(b=>b.disabled=d)}
+/* heartbeat */
+function beat(){if(ac&&A>15){const t=ac.currentTime,v=Math.min(.5,A/180);[0,.18].forEach((o,k)=>{const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=k?48:58;os.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(v*(k?.7:1),t+o+.04);g.gain.exponentialRampToValueAtTime(.001,t+o+.22);os.start(t+o);os.stop(t+o+.25)})}
+ setTimeout(beat,1350-A*8)}
+/* scenes art */
+const P=(c)=>`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${c}</svg>`;
+const ART={
+room:P(`<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8cdbb"/><stop offset="1" stop-color="#b9a98f"/></linearGradient></defs><rect width="160" height="90" fill="url(#w)"/><rect x="8" y="10" width="34" height="44" fill="#e9f0ee" stroke="#8a7b66" stroke-width="2"/><rect x="118" y="62" width="30" height="28" fill="#6b4a36"/><ellipse cx="133" cy="58" rx="14" ry="9" fill="#4f7a52"/><rect x="0" y="76" width="160" height="14" fill="#8a6f55"/><rect x="52" y="52" width="56" height="40" rx="10" fill="#5a6e7a"/><rect x="60" y="30" width="40" height="40" rx="8" fill="#e8e0d4"/><circle cx="80" cy="22" r="11" fill="#e3b896"/><path d="M69 20q2-13 22-9q4 6 0 12q-4-8-12-8q-8 0-10 5z" fill="#3b2a22"/><circle cx="76" cy="23" r="1.1" fill="#222"/><circle cx="85" cy="23" r="1.1" fill="#222"/><path d="M77 28q3 2 6 0" stroke="#8a4b3a" fill="none" stroke-width=".8"/><rect x="68" y="60" width="24" height="16" fill="#f4efe6" stroke="#9a8e7e" stroke-width=".6"/>`),
+home:P(`<rect width="160" height="90" fill="#e6d8c0"/><rect x="100" y="8" width="44" height="38" fill="#fdf6df" stroke="#9a8a6a" stroke-width="2"/><rect y="52" width="160" height="38" fill="#8b5a3a"/><rect y="52" width="160" height="4" fill="#a5714c"/><rect x="12" y="62" width="44" height="22" fill="#74482c" stroke="#4d2f1c"/><rect x="29" y="64" width="10" height="3" rx="1.5" fill="#d6c7a8"/><ellipse cx="95" cy="62" rx="22" ry="5" fill="#f2ead9"/><path d="M80 40h30l-3 22h-24z" fill="#cfe4ee" stroke="#6a8a99"/><path d="M121 58l5-3 5 4-3 3z" fill="#f0c36b"/><ellipse cx="136" cy="66" rx="9" ry="3" fill="#d85f4a"/>`),
+class:P(`<rect width="160" height="90" fill="#cfd8d3"/><rect x="10" y="6" width="80" height="34" fill="#2f5240"/><path d="M20 20h50M20 28h30" stroke="#e8f0ea" stroke-width="1.2"/><rect y="48" width="160" height="42" fill="#b78a5a"/><rect y="48" width="160" height="4" fill="#d0a572"/><path d="M60 58l20-6 24 8-8 16-24 2z" fill="#f4f2ee" stroke="#b6b1a8"/><path d="M0 90v-30q30 6 40 30z" fill="#35465a"/><path d="M118 90v-20q22-6 42 0v20z" fill="#35465a"/><rect x="126" y="72" width="26" height="14" rx="3" fill="#2a3848" stroke="#8aa0b8" stroke-dasharray="2 1.5"/>`),
+wc:P(`<rect width="160" height="90" fill="#a9b3a3"/><path d="M0 60h160" stroke="#8a9686"/><rect y="62" width="160" height="28" fill="#7b8575"/><rect x="42" y="4" width="76" height="86" fill="#6c7a8a" stroke="#4c5866" stroke-width="2"/><path d="M50 12h60M50 20h60M50 28h60M50 36h60" stroke="#566372"/><rect x="96" y="44" width="5" height="16" fill="#3e4650"/><rect x="82" y="47" width="22" height="6" rx="3" fill="#cfd4d6" stroke="#7a8084"/><circle cx="70" cy="70" r="6" fill="#6d7a4a" opacity=".5"/><circle cx="108" cy="30" r="9" fill="#6d7a4a" opacity=".3"/>`),
+bike:P(`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a56a"/><stop offset="1" stop-color="#6c5a78"/></linearGradient></defs><rect width="160" height="58" fill="url(#s)"/><path d="M0 40h24v18H0zM130 30h30v28h-30z" fill="#4a3d52"/><path d="M0 58h160v32H0z" fill="#3b3a40"/><path d="M80 58l-40 32h12zM80 58l40 32h-12z" fill="#55545c"/><path d="M80 58v6M80 70v8M80 84v6" stroke="#e8d88a" stroke-width="2"/><path d="M52 90l22-16h12l22 16" fill="none" stroke="#1a1a1d" stroke-width="4"/><rect x="72" y="72" width="16" height="5" rx="2" fill="#222"/>`),
+bed:P(`<rect width="160" height="90" fill="#0d0f18"/><path d="M0 62q40-16 80-8t80-6v42H0z" fill="#26304a"/><g transform="rotate(-4 80 48)"><rect x="46" y="8" width="68" height="76" rx="8" fill="#0a0a0e" stroke="#555"/><rect x="50" y="14" width="60" height="64" rx="3" fill="#dfe6f0"/><circle cx="58" cy="24" r="4" fill="#8aa"/><rect x="66" y="21" width="30" height="3" fill="#99a"/><rect x="54" y="32" width="52" height="3" fill="#778"/><rect x="54" y="38" width="44" height="3" fill="#778"/><rect x="54" y="48" width="52" height="10" fill="#c6cfdc"/><rect x="58" y="62" width="40" height="3" fill="#99a"/></g>`),
+night:P(`<rect width="160" height="90" fill="#06070c"/><path d="M0 0h160L120 40 40 40z" fill="#10131f"/><circle cx="130" cy="14" r="5" fill="#e9e6c8" opacity=".6"/>`)
+};
+/* script */
+ART.mirror=P(`<rect width="160" height="90" fill="#cfd9d6"/><path d="M0 30h160M0 50h160M40 0v90M80 0v90M120 0v90" stroke="#b6c3bf" stroke-width=".6"/><rect x="44" y="8" width="72" height="44" rx="4" fill="#e6f0f2" stroke="#8a9a9e" stroke-width="3"/><circle cx="80" cy="30" r="13" fill="#e3b896"/><path d="M67 28q2-14 26-4q2 4 0 8q-4-8-13-8q-9 0-13 4z" fill="#3b2a22"/><circle cx="75" cy="31" r="1.2" fill="#222"/><circle cx="85" cy="31" r="1.2" fill="#222"/><path d="M76 37q4 2 8 0" stroke="#8a4b3a" fill="none"/><rect x="30" y="58" width="100" height="10" rx="3" fill="#f4f6f5" stroke="#9aa6a3"/><ellipse cx="80" cy="64" rx="26" ry="3.5" fill="#c3ccca"/><path d="M78 52v6h4v-6" fill="#9aa"/><rect x="0" y="72" width="160" height="18" fill="#8a948f"/><rect x="136" y="60" width="6" height="12" fill="#e2a34d"/>`);
+const PE=(x,y,s=1,b='#5a6e8a',h='#3b2a22',ex='')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-11" y="9" width="22" height="28" rx="8" fill="${b}"/><rect x="-3" y="6" width="6" height="5" fill="#d3a888"/><circle r="9" fill="#e3b896"/><path d="M-9 -1q-1-11 9-11t9 11q-4-6-9-6t-9 6z" fill="${h}"/><circle cx="-3" cy="1" r="1" fill="#222"/><circle cx="3" cy="1" r="1" fill="#222"/><path d="M-2 5q2 1.5 4 0" stroke="#8a4b3a" fill="none" stroke-width=".8"/>${ex}</g>`;
+const HB=`<path d="M0 90q10-22 40-26h80q30 4 40 26z" fill="#1d1d22"/><rect x="62" y="66" width="36" height="14" rx="6" fill="#2b2d36" stroke="#555"/><circle cx="80" cy="73" r="5" fill="#111" stroke="#8fd" stroke-width=".8"/><path d="M80 73l3-3" stroke="#f55"/><rect x="2" y="70" width="22" height="7" rx="3.5" fill="#0c0c0e"/><rect x="136" y="70" width="22" height="7" rx="3.5" fill="#0c0c0e"/><path d="M0 62l12-16 8 4-8 14z" fill="#222" stroke="#667"/><rect x="2" y="34" width="22" height="16" rx="3" fill="#9ab" opacity=".5" stroke="#333"/><rect x="136" y="34" width="22" height="16" rx="3" fill="#9ab" opacity=".5" stroke="#333"/>`;
+const ROAD=(u)=>`<defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a56a"/><stop offset="1" stop-color="#7a6a86"/></linearGradient></defs><rect width="160" height="54" fill="url(#s2)"/><path d="M0 18h22v36H0zM28 28h18v26H28zM118 14h42v40h-42zM100 30h14v24h-14z" fill="#4a3d52"/><path d="M6 24h8M6 30h8M124 22h8M124 30h8M140 22h8" stroke="#ffe9a8" stroke-width="2"/><rect y="54" width="160" height="36" fill="#3b3a40"/><path d="M80 54l-46 36h18zM80 54l46 36h-18z" fill="#55545c"/><path d="M80 56v5M80 66v7M80 78v9" stroke="#e8d88a" stroke-width="2"/>${u}`;
+ART.home=P(`<rect width="160" height="90" fill="#e6d8c0"/><rect x="100" y="6" width="46" height="34" fill="#fdf6df" stroke="#9a8a6a" stroke-width="2"/><path d="M123 6v34M100 23h46" stroke="#9a8a6a"/><rect x="4" y="30" width="62" height="24" fill="#cdbfa6"/><rect x="8" y="34" width="16" height="12" rx="2" fill="#8a8f96"/><rect x="30" y="38" width="30" height="4" fill="#b89d78"/>${PE(82,30,1.05,'#a86a6a','#2e2420')}<rect y="52" width="160" height="38" fill="#8b5a3a"/><rect y="52" width="160" height="4" fill="#a5714c"/><ellipse cx="74" cy="68" rx="30" ry="7" fill="#f4eee0"/><circle cx="62" cy="65" r="5" fill="#d9483a"/><circle cx="72" cy="63" r="5" fill="#f0a030"/><path d="M80 66q8-8 18-2q-6 8-18 2z" fill="#f2d34a"/><circle cx="88" cy="68" r="4" fill="#b8d070"/><ellipse cx="26" cy="72" rx="12" ry="4" fill="#f2ead9"/><path d="M18 72h16l-2 6h-12z" fill="#e6c98a"/><path d="M118 60l22-4M118 64l22-4" stroke="#d9c7a0" stroke-width="1.5"/><path d="M108 40h18l-2 18h-14z" fill="#cfe4ee" stroke="#6a8a99"/><rect x="2" y="66" width="30" height="22" fill="#74482c" stroke="#4d2f1c"/><rect x="12" y="68" width="10" height="3" rx="1.5" fill="#d6c7a8"/>`);
+ART.sink=P(`<rect width="160" height="90" fill="#cfd9d6"/><path d="M0 22h160M0 44h160M40 0v50M80 0v50M120 0v50" stroke="#b6c3bf" stroke-width=".6"/><rect x="40" y="4" width="80" height="34" rx="3" fill="#e6f0f2" stroke="#8a9a9e" stroke-width="3"/><rect y="52" width="160" height="38" fill="#f1f4f3"/><ellipse cx="80" cy="74" rx="56" ry="14" fill="#c9d3d1" stroke="#9aa6a3"/><path d="M80 52v-8q0-8 -10-8" stroke="#9aa6a3" stroke-width="5" fill="none"/><rect x="62" y="40" width="22" height="6" rx="3" fill="#b7c0c3"/><line x1="66" y1="48" x2="66" y2="72" stroke="#7fc4e6" stroke-width="3" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur=".4s" repeatCount="indefinite"/></line><rect x="116" y="56" width="10" height="16" rx="3" fill="#e2a34d"/><rect x="18" y="60" width="10" height="14" rx="2" fill="#5aa0c8"/>`);
+ART.mirror=ART.sink;
+ART.hall=P(`<rect width="160" height="90" fill="#d5d3c6"/><path d="M0 0l56 24v44L0 90z" fill="#8fa0ae"/><path d="M160 0l-56 24v44l56 22z" fill="#8fa0ae"/><rect x="56" y="24" width="48" height="44" fill="#eee9d8"/><rect x="62" y="30" width="36" height="38" fill="#b68b5a" stroke="#7a5a38"/><path d="M0 90l56-22h48l56 22z" fill="#a89f8c"/><path d="M8 20l40 16M8 36l40 14M8 52l40 12" stroke="#6f7d89"/><path d="M152 20l-40 16M152 36l-40 14M152 52l-40 12" stroke="#6f7d89"/><rect x="72" y="8" width="16" height="4" fill="#fff" opacity=".8"/>`+PE(36,56,.6,'#7a8a5a')+PE(122,58,.6,'#8a5a5a'));
+ART.class=P(`<rect width="160" height="90" fill="#d7dcd2"/><rect x="14" y="6" width="90" height="34" fill="#2f5240" stroke="#7a5a38" stroke-width="2"/><path d="M22 18h56M22 28h34" stroke="#e8f0ea" stroke-width="1.2"/>${PE(122,24,.8,'#6a5a8a')}<rect x="112" y="38" width="22" height="6" fill="#9a7a52"/><rect y="46" width="160" height="44" fill="#b78a5a"/>`+[24,56,88,120].map(x=>PE(x,52,.6,'#7a8a9a')).join('')+`<rect x="0" y="62" width="160" height="8" fill="#a07848"/><rect x="40" y="66" width="82" height="24" rx="3" fill="#caa070" stroke="#7a5a38"/><rect x="56" y="70" width="30" height="8" rx="2" fill="#e6e0cf"/><rect x="96" y="68" width="8" height="14" rx="2" fill="#5aa0c8"/>`);
+ART.desk=P(`<rect width="160" height="90" fill="#caa070"/><path d="M0 0h160v10H0z" fill="#b48a5a"/><rect x="40" y="20" width="80" height="50" rx="4" fill="#d9b684" stroke="#9a7a52"/><path d="M56 32l30-8 26 12-16 16-36-4z" fill="#f4f2ee" stroke="#b6b1a8"/><rect x="118" y="30" width="14" height="28" rx="3" fill="#5aa0c8"/><circle cx="64" cy="50" r="5" fill="#6d7a4a" opacity=".5"/>`);
+ART.wc=P(`<rect width="160" height="90" fill="#a9b3a3"/><rect y="62" width="160" height="28" fill="#7b8575"/><rect x="42" y="4" width="76" height="86" fill="#6c7a8a" stroke="#4c5866" stroke-width="2"/><path d="M50 12h60M50 20h60M50 28h60M50 36h60" stroke="#566372"/><rect x="96" y="44" width="5" height="16" fill="#3e4650"/><rect x="82" y="47" width="22" height="6" rx="3" fill="#cfd4d6" stroke="#7a8084"/><circle cx="70" cy="70" r="6" fill="#6d7a4a" opacity=".5"/>`);
+ART.cafe=P(`<rect width="160" height="90" fill="#e4dccb"/><rect x="0" y="8" width="160" height="14" fill="#c9b690"/><rect x="6" y="20" width="60" height="18" fill="#b8bcc0"/><rect x="10" y="22" width="14" height="8" fill="#d9704a"/><rect x="28" y="22" width="14" height="8" fill="#8cc06a"/><rect x="46" y="22" width="14" height="8" fill="#e8c860"/>${PE(100,36,.7,'#6a8a9a')}${PE(132,38,.7,'#9a6a7a','#222')}<rect y="52" width="160" height="38" fill="#a8845a"/><rect y="52" width="160" height="4" fill="#c9a572"/><rect x="26" y="60" width="86" height="26" rx="3" fill="#e9e2d2" stroke="#9a8a6a"/><rect x="34" y="64" width="22" height="10" fill="#8cc06a"/><rect x="58" y="64" width="14" height="10" fill="#e8c860"/><rect x="74" y="64" width="12" height="10" fill="#d9704a"/><rect x="88" y="64" width="16" height="10" fill="#f0f0e0"/><ellipse cx="136" cy="74" rx="14" ry="6" fill="#f5f0e0"/>`);
+ART.bike=P(ROAD(PE(122,48,.75,'#6b7a4a','#d8d8d8','<path d="M-9 -4h18l-3 -5h-12z" fill="#3a5a8a"/>'))+HB);
+ART.corner=P(ROAD(`<path d="M50 62h60M44 68h72M38 76h84" stroke="#eee" stroke-width="3"/><rect x="132" y="30" width="3" height="26" fill="#666"/><rect x="128" y="24" width="11" height="8" fill="#2a7a3a"/>`)+HB);
+ART.shop=P(`<rect width="160" height="90" fill="#f1e7d2"/><rect x="0" y="4" width="160" height="16" fill="#2f6b5a"/><path d="M10 10h40M10 15h26" stroke="#f1e7d2" stroke-width="2"/><rect x="104" y="24" width="46" height="26" fill="#2a2e36"/><path d="M108 30h30M108 36h24M108 42h34" stroke="#7fb59a" stroke-width="2"/>${PE(26,36,.75,'#d9704a','#222')}${PE(60,38,.75,'#6a8a9a','#554')}${PE(130,52,.9,'#2f6b5a','#222','<rect x="-6" y="16" width="12" height="6" fill="#fff"/>')}<rect y="56" width="160" height="34" fill="#c9a36e"/><rect y="56" width="160" height="4" fill="#e3c18c"/><g stroke="#9aa"><rect x="20" y="62" width="12" height="20" rx="2" fill="#f5c28a"/><rect x="38" y="64" width="12" height="18" rx="2" fill="#e9a0a0"/><rect x="56" y="60" width="12" height="22" rx="2" fill="#b9d89a"/><rect x="74" y="64" width="12" height="18" rx="2" fill="#f2e4a0"/></g><path d="M26 58v4M44 60v4M62 56v4M80 60v4" stroke="#d33" stroke-width="1.5"/><rect x="100" y="62" width="40" height="22" rx="3" fill="#8a9099"/><rect x="108" y="66" width="24" height="6" fill="#444"/>`);
+ART.sofa=P(`<rect width="160" height="90" fill="#1b1816"/><rect x="104" y="14" width="44" height="26" fill="#2c4a66"/><ellipse cx="126" cy="44" rx="40" ry="10" fill="#4a7aa6" opacity=".25"/><rect x="10" y="20" width="8" height="26" fill="#bba46a"/><path d="M4 20h20l-4-8H8z" fill="#e8d4a0" opacity=".8"/><rect x="0" y="56" width="160" height="34" fill="#2b2220"/><rect x="14" y="48" width="132" height="34" rx="10" fill="#6a4a3e"/><rect x="24" y="40" width="112" height="22" rx="8" fill="#7a5a4c"/><rect x="40" y="56" width="30" height="16" rx="6" fill="#8a6a5a"/>${PE(130,30,.5,'#8a5a5a')}`);
+ART.dinner=P(`<rect width="160" height="90" fill="#2b2220"/><rect x="104" y="6" width="44" height="30" fill="#1c2430"/><ellipse cx="80" cy="34" rx="62" ry="16" fill="#e8d6a8" opacity=".14"/>${PE(30,26,1,'#5a6e8a','#2e2420')}${PE(128,26,1,'#8a5a5a','#999')}<rect y="56" width="160" height="34" fill="#6d4630"/><ellipse cx="50" cy="68" rx="20" ry="6" fill="#f3ead8"/><ellipse cx="108" cy="70" rx="20" ry="6" fill="#f3ead8"/><circle cx="50" cy="66" r="8" fill="#c9884a"/><circle cx="108" cy="68" r="8" fill="#a8b86a"/><ellipse cx="80" cy="64" rx="12" ry="4" fill="#d9d9d0"/><path d="M76 58q2-6 0-10M84 58q2-6 0-10" stroke="#fff6" fill="none"/>`);
+ART.bedroom=P(`<rect width="160" height="90" fill="#080a12"/><rect x="108" y="8" width="38" height="30" fill="#141c30"/><circle cx="136" cy="18" r="4" fill="#e9e6c8" opacity=".7"/><path d="M0 0h160l-30 16H30z" fill="#10131f"/><rect x="6" y="46" width="40" height="44" fill="#2a2018"/><rect x="10" y="40" width="32" height="10" fill="#3a2c22"/><rect x="14" y="34" width="14" height="8" rx="2" fill="#bfe6ff"/><text x="16" y="40.5" font-size="6" fill="#123" font-family="monospace">01:47</text><path d="M30 90q40-32 130-20v20z" fill="#26304a"/><path d="M60 90q40-20 100-12" stroke="#34405e" fill="none"/><ellipse cx="90" cy="66" rx="30" ry="8" fill="#3a4a6a"/>`);
+ART.room=P(`<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8cdbb"/><stop offset="1" stop-color="#b9a98f"/></linearGradient></defs><rect width="160" height="90" fill="url(#w)"/><rect x="8" y="10" width="34" height="44" fill="#e9f0ee" stroke="#8a7b66" stroke-width="2"/><path d="M25 10v44M8 32h34" stroke="#8a7b66"/><rect x="116" y="8" width="38" height="50" fill="#7a5a3e"/><path d="M118 24h34M118 40h34" stroke="#5a3e28"/><rect x="122" y="12" width="6" height="12" fill="#c9553a"/><rect x="132" y="14" width="6" height="10" fill="#4a7a9a"/><rect x="0" y="76" width="160" height="14" fill="#8a6f55"/><rect x="48" y="50" width="64" height="42" rx="10" fill="#5a6e7a"/><rect x="56" y="30" width="48" height="42" rx="10" fill="#6b7d8a"/><rect x="60" y="34" width="40" height="40" rx="8" fill="#e8e0d4"/><rect x="73" y="19" width="14" height="10" fill="#d3a888"/><circle cx="80" cy="14" r="12" fill="#e3b896"/><path d="M68 12q0-15 12-14t12 14q-5-8-12-8t-12 8z" fill="#3b2a22"/><g fill="none" stroke="#333" stroke-width=".8"><circle cx="75" cy="15" r="3.2"/><circle cx="85" cy="15" r="3.2"/><path d="M78 15h4"/></g><circle cx="75" cy="15" r="1" fill="#222"/><circle cx="85" cy="15" r="1" fill="#222"/><path d="M76 21q4 2.5 8 0" stroke="#8a4b3a" fill="none" stroke-width="1"/><rect x="66" y="52" width="28" height="18" fill="#f4efe6" stroke="#9a8e7e" stroke-width=".6"/><path d="M70 56h20M70 60h16" stroke="#9a8e7e"/><rect x="4" y="60" width="40" height="30" rx="2" fill="#6b4a36"/><rect x="14" y="52" width="14" height="8" rx="2" fill="#f4f6f5"/><ellipse cx="136" cy="70" rx="12" ry="8" fill="#4f7a52"/><rect x="130" y="72" width="12" height="16" fill="#8a5a3a"/>`);
+ART.bed=P(`<rect width="160" height="90" fill="#0d0f18"/><path d="M0 62q40-16 80-8t80-6v42H0z" fill="#26304a"/><g transform="rotate(-4 80 48)"><rect x="46" y="6" width="68" height="78" rx="8" fill="#0a0a0e" stroke="#555"/><rect x="50" y="12" width="60" height="66" rx="3" fill="#f2f2f4"/><circle cx="58" cy="22" r="4" fill="#8aa"/><rect x="66" y="19" width="30" height="3" fill="#99a"/><rect x="54" y="30" width="52" height="3" fill="#778"/><rect x="54" y="36" width="44" height="3" fill="#778"/><rect x="54" y="46" width="52" height="10" fill="#c6cfdc"/><rect x="58" y="60" width="40" height="3" fill="#99a"/></g>`);
+ART.night=ART.bedroom;
+const o=(say,a,i)=>({w:'OS',say,a,i}),f=(w,say,a,i)=>({w,say,a,i});
+const RF=(A,B,n)=>({bg:null,steps:[o('我停了一下，想著剛剛發生的事。')],ch:[{t:A[0],i:A[1],res:[],next:n},{t:B[0],i:B[1],res:[],next:n}]});
+const UK=[o('回去確認總是比較保險，否則阿伯出了什麼狀況就不好了，我這樣也會變肇事。'),o('騎回剛剛的轉角。沒有看到那個阿伯。沒有看到人，應該是自己多想了吧？'),o('還是那個阿伯有人陪他去就醫了？',10),f('店長','「你怎麼遲到了？客人都在等！」'),o('因為回頭確認而遲到，店長的臉很臭。我又給大家添麻煩了。')];
+const FAM=[f('家人','「剛剛已經洗過了不是嗎？有必要這樣嗎？」'),f('主角','「我覺得再洗一下比較保險，要是大家生病了怎麼辦？」'),o('剛剛洗的時候好像碰到了水龍頭，要不要再拿去洗呢？',15)];
+const EAT=[{t:'不管，直接吃',k:'r',a:8,res:[o('雖然心裡還是有點擔心，但還是吃下去吧。')],next:'r1'},{t:'拿去洗',k:'c',a:-8,hand:'🚰',res:[o('雖然心裡還是有點擔心，但還是吃下去吧。')],next:'r1'}];
+const WALK=[o('雖然還是有點擔心，但還是趕快出門吧。')];
+const N={
+room:{bg:'room',steps:[f('治療師','歡迎。今天想請你慢慢回想，昨天一整天是怎麼過的？不用急，從早上開始就好。')],ch:[{t:'閉上眼，回想昨天的一天',next:'b0'}]},
+b0:{bg:'home',steps:[o('早上起床，看到早餐的水果放在餐盤裡。看著盤子，我心裡想：不知道盤子上有多少細菌跟病毒……',18)],
+ ch:[{t:'好餓喔，先吃一口看看',hand:'🍎',res:[o('有沒有吃到病毒、細菌啊？不知道會不會生病……',10)],next:'b1a'},
+ {t:'拿去洗',k:'c',a:-10,hand:'🚰',res:[o('雖然好像乾淨了，但會不會有細菌沒洗乾淨……',8)],next:'b2a'}]},
+b1a:{bg:'home',steps:[o('我盯著手上的水果。')],ch:[{t:'雖然很想洗，但還是先吃好了',k:'r',a:12,res:[o('希望不要生病……')],next:'r1'},{t:'還是拿去洗一下好了',k:'c',a:-10,hand:'🚰',res:[],next:'fam'}]},
+b2a:{bg:'home',steps:[o('水珠還掛在水果上。')],ch:[{t:'不管，直接吃',k:'r',a:10,res:[o('希望不要生病……')],next:'r1'},{t:'拿去洗',k:'c',a:-10,hand:'🚰',res:[],next:'fam'}]},
+fam:{bg:'home',steps:FAM,ch:EAT},
+r1:RF(['我只是很愛乾淨，沒什麼太大不了的',-10],['我也不知道為什麼我會這樣，我是不是怎麼了……？',15],'t1'),
+t1:{bg:'mirror',steps:[o('吃完早餐，走向廁所，刷牙一次，盯著鏡子裡的自己，好像還有哪裡沒刷到。',15)],
+ ch:[{t:'不管，走出廁所',k:'r',a:10,res:[o('準備出門。'),o('還是好想再刷一次，但快遲到了……',12)],next:'t1b'},{t:'再刷一次，轉身',k:'c',a:-8,hand:'🪥',res:[],next:'t2'}]},
+t1b:{bg:'mirror',steps:[o('我站在門口，腳停住了。')],ch:[{t:'還是再檢查牙齒一次好了',k:'c',a:-8,hand:'🪥',res:[o('刷牙，轉身。')],next:'t2'},{t:'不管，出門',k:'r',a:10,res:WALK,next:'r2'}]},
+t2:{bg:'mirror',steps:[o('臉上好像也有沒洗乾淨的地方……',12)],ch:[{t:'不管，離開廁所',k:'r',a:10,res:WALK,next:'r2'},{t:'回頭再洗一次，洗完，轉身',k:'c',a:-8,hand:'🚰',res:[o('真的洗乾淨了嗎？',12)],next:'t3'}]},
+t3:{bg:'mirror',steps:[o('水珠沿著下巴滴下來。')],ch:[{t:'再回頭檢查一次',k:'c',a:-6,hand:'🚰',res:[o('再洗一次臉。'),o('雖然還是有點擔心，但還是趕快出門吧，已經遲到了……',8)],next:'r2'},{t:'不管，離開廁所',k:'r',a:10,res:[o('準備出門。')],next:'r2'}]},
+r2:RF(['我竟然因為這樣遲到了，是不是太過誇張了……',15],['為了避免生病，這樣做才是最安全的',-10],'c1'),
+c1:{bg:'class',steps:[o('到學校，教室裡開始上課。只剩下一個空位，感覺座位一定充滿了很多細菌跟髒汙，我拿出酒精與濕紙巾開始擦拭。',18),o('好像還沒有完全擦乾淨……',10)],
+ ch:[{t:'老師已經開始上課了，趕快坐下',k:'r',a:10,res:[o('好煩啊……（沒有在聽老師上課）')],next:'r3'},{t:'再擦一次',k:'c',a:-8,hand:'🧻',res:[f('老師','「同學趕快坐下囉。」')],next:'c2'}]},
+c2:{bg:'class',steps:[o('桌椅還是沒有擦乾淨的感覺。')],ch:[{t:'不管了，趕快坐下',k:'r',a:10,res:[o('好煩啊……（沒有在聽老師上課）')],next:'r3'},{t:'可是桌椅還沒擦乾淨，自顧自地繼續擦',k:'c',a:-6,hand:'🧻',res:[f('身旁熟識的同學','「欸欸趕快坐下啦，老師在盯了！」')],next:'c3'}]},
+c3:{bg:'class',steps:[o('全班的視線好像都聚到我身上。',10)],ch:[{t:'不管了，趕快坐下',k:'r',a:10,res:[o('好煩啊……感覺好不舒服。（沒有在聽老師上課）')],next:'r3'},{t:'假意坐下，懸空著繼續擦椅子',k:'c',a:-5,hand:'🧻',res:[f('同學們','全班同學都在側目了，有人竊竊私語：「會不會太龜毛了一點……」')],next:'c4'}]},
+c4:{bg:'class',steps:[o('我的臉燙起來。')],ch:[{t:'不管了，趕快坐下',k:'r',a:10,res:[o('好煩啊……（沒有在聽老師上課）')],next:'r3'},{t:'只好離開教室',res:[o('我只好離開教室。')],next:'r3'}]},
+r3:RF(['想好好上課卻沒辦法，其實坐下也沒關係的吧？我是不是需要協助？',15],['大家都不知道學校的椅子很髒嗎？我這樣擦才沒毛病',-10],'l1'),
+l1:{bg:'cafe',steps:[o('中午時間到，與同學在學校食堂吃飯。排隊夾自助餐的菜，把菜分種類、大小整齊排列在餐盤裡，不能有一點混亂，不規矩的話會被懲罰不能吃飯。',18),f('排在後方的同學','「同學，可以夾快一點嗎？」'),o('回頭看，已經排了好多人……',10)],
+ ch:[{t:'回答：「喔，好，」趕快隨意夾一夾離開隊伍',k:'c',a:-4,res:[o('回到位置上後，再一一的把菜擺整齊。'),o('擺好開始吃的時候，同學已經快要吃完了。'),f('同學','「我下午還有課，先走了喔。」留你一人在食堂繼續吃飯。')],next:'r4'},
+ {t:'可是我沒辦法不排整齊……仍然慢慢夾',k:'c',a:-4,res:[o('回到位置上後，同學已經快要吃完了。'),f('同學','「我下午還有課，先走了喔。」留你一人在食堂繼續吃飯。')],next:'r4'}]},
+r4:RF(['再這樣下去，下次同學會不會不願意跟我吃飯了呢？我是不是需要協助？',15],['我這樣子應該只是比較龜毛，同學也沒多說什麼，沒事的',-10],'bk1'),
+bk1:{bg:'bike',cls:'ride',steps:[o('下午，騎機車前往飲料店打工。前方是道路、車把和後照鏡。'),o('轉彎時，一個阿伯離我很近，路面又有些不平，車身晃了一下。'),o('我剛剛是不是有撞到那個阿伯啊？',25)],
+ ch:[{t:'回去檢查',k:'c',a:-12,hand:'🔙',res:UK,next:'r5'},{t:'不回去，繼續騎',k:'r',a:8,res:[o('應該沒有吧，撞到的話我應該也會有感覺。'),o('可是剛剛車真的晃了一下，真的沒有問題嗎？',12)],next:'bk2'}]},
+bk2:{bg:'bike',cls:'ride',steps:[o('腦中一直重播剛剛那一幕。')],ch:[{t:'還是回去看看好了',k:'c',a:-12,hand:'🔙',res:UK,next:'r5'},{t:'不回去，不要再亂想了',k:'r',a:10,res:[o('不要再亂想了啦，再不快一點就要遲到了。'),o('但騎車路上還是一直回想：沒撞到那個阿伯，也可能被我嚇到啊……',8)],next:'r5'}]},
+r5:RF(['沒有人受傷比較重要，回去確認還是相對負責任的選擇',-10],['剛剛一路上都在想這件事，我這種個性還是要改掉比較好，造成自己困擾，但腦袋就停不下來',15],'sh'),
+sh:{bg:'shop',steps:[o('抵達飲料店。製作區、封膜機、點單螢幕、杯子和吸管，取餐區前擠滿了等候的客人和同事。'),o('訂單也太多了吧，今天是有什麼活動嗎？',8),o('我剛剛那些飲料真的有給對人吧？大單的杯數和吸管應該也是正確的吧？',22)],
+ ch:[{t:'多檢查幾次',k:'c',a:-12,hand:'🥤',res:[o('每一杯交出去之前，我都確認好幾遍。'),f('店長','「你怎麼動作那麼慢，是在幹嘛？」'),o('受到責備，只好加快速度。下一杯只看了一眼就交出去。客人走了幾步，我的心一沉：我剛剛有沒有給錯？如果真的給錯怎麼辦？',15),f('主角','「不好意思，請問我剛剛給你的是 XXXXX 飲料嗎？」'),f('客人','「嗯嗯，對啊，怎麼了嗎？」'),f('主角','「沒有沒有，今天單特別多，我怕搞錯了而已，不好意思。」')],next:'r6'},
+ {t:'沒那個時間，繼續工作',k:'r',a:20,res:[o('交出飲料後，我還是忍不住想：我剛剛真的有看清楚嗎？如果客人拿到錯的飲料怎麼辦？',10),o('客人已經走遠，我沒辦法再確認了。',10)],next:'r6'}]},
+r6:RF(['希望沒有出錯，不然被留負評就慘了。社群媒體也沒看到誰有發抱怨文，上 Google 也沒看到有人留言，應該沒事吧。目前不管怎樣，我敢開口確認是一種負責',-10],['為什麼其他同事都沒有這個狀況，只有我一個人在擔心？',15],'d1'),
+d1:{bg:'dinner',steps:[o('下班回家，整個人倒在沙發上放空。畫面逐漸變暗。'),{fl:['早上反覆洗手……','中午擔心物品受到污染','回頭確認有沒有撞到人','反覆檢查訂單']},o('我今天到底在幹嘛？怎麼那麼愛亂擔心這個、擔心那個。明明已經確認過了，卻還是一直想。真的好煩，好累。',10),f('家人','「吃飯了！」'),f('家人 A','「你今天怎麼了，從早上就不太對勁？」')],
+ ch:[{t:'說出自己的狀況',a:15,res:[f('主角','「就……我最近常常會因為一些小事情想很多，有時候明明知道已經確認過了，還是會一直擔心。」'),f('家人 A','「你不要想那麼多啦，那麼緊張幹嘛？」'),f('主角','「我很努力不要去想了。」'),f('家人 B','「有時間想那個，不如拿去做一些對你人生有幫助的事，太閒就會亂想啦。」'),f('主角','「就已經很煩了還要被你唸，又不是我說不要想就真的可以停下來，只會在那邊出一張嘴說教，不懂就閉嘴啦。我不吃了，不用幫我留。」'),o('剛剛那樣會不會太超過了？我知道他們也是為了我好，希望我不要再這樣。唉，我是不是真的有點麻煩、有點糟糕？')],next:'d2'},
+ {t:'不說，隱瞞自己的困擾',a:15,res:[f('主角','「沒有啦，沒睡好，有點累而已。」'),f('家人 A','「好啦，那就等一下自己早點休息。」'),o('不要再亂想就睡得著了。')],next:'d2'}]},
+d2:{bg:'bed',steps:[o('回到房間，躺在床上滑手機。'),{w:'OS',say:'社群平台上，一篇貼文跳了出來。',ph:1}],
+ ch:[{t:'繼續滑留言',a:10,res:[o('有些留言怎麼可以把事情講得那麼簡單啊？'),o('而且疾病的討論不是應該更謹慎嗎？'),o('不要再看了，好生氣又好無力。')],next:'d2r'},
+ {t:'覺得問號，這些症狀沒什麼大不了',res:[o('這樣就有強迫症？這個症狀還好吧。'),o('……可是我今天一整天花的時間，好像也不少。',0,3)],next:'d3'}]},
+d2r:RF(['不過我自己好像也沒有認真了解過，該去查查資料了解，而且他描述的事情有些我也有',15],['好好笑，這樣我也可以說我有病',-10],'d3'),
+d3:{bg:'night',steps:[o('房間關燈。天花板和床邊的手機，在黑暗裡只有一點微光。'),o('今天真的擔心太多了。這個頻率好像不太健康，該把這個壞習慣改掉。'),{fl:['飲料杯……吸管……','轉角的阿伯？','水龍頭、門把','再洗一次？']},o('手機顯示 01:47。怎麼還睡不著？越想停止，越是一直注意到那些念頭。',10),o('我這個時間還沒睡覺，會不會明天狀態更差，一切變得更糟糕？',15),o('我忍不住拿起手機……',10)],
+ ch:[{t:'搜尋店名，查看 Google 評論與社群貼文，確認有沒有負評',k:'c',a:-6,hand:'📱',res:[o('沒有負評。可是再看一次，再看一次……'),o('重新回想下午每一杯飲料的訂單。',10)],next:'fin'},{t:'把手機翻面，忍住不查',k:'r',a:22,hand:'📱',res:[o('手一直想伸過去。我閉上眼睛，聽著自己的心跳。')],next:'fin'}]},
+fin:{bg:'night',steps:[o('今天明明沒有發生什麼特別嚴重的事，卻花了這麼多時間在擔心、確認和反覆思考。'),o('我一直告訴自己不要想太多，但好像不是我想停止就能停止的。'),o('或許我真的應該找人談談。')],ch:[{t:'前往心理治療診間',next:'zt'}]},
+hlp:{bg:'bed',steps:[o('我終於看清楚了：這不是想太多，也不是我不夠努力。'),o('我打開手機，搜尋「心理諮商」，預約了門診。')],ch:[{t:'前往心理治療診間',next:'zt'}]},
+zt:{bg:'room',steps:[f('治療師','「你願意開始了解自己的狀況，已經是一個重要的開始。」'),f('主角','「我一直覺得自己只是太愛擔心，或是個性比較龜毛。但這些事情好像已經影響到我的生活了。」'),f('治療師','「強迫症並不是單純愛乾淨或想太多。當某些念頭反覆出現，讓你感到焦慮，而你又必須透過反覆的行為來降低不安，就可能形成強迫思考與強迫行為的循環。」')],ending:1}
+};
+N.h0={bg:'hall',steps:[o('走進學校，走廊上人來人往，教室就在前面。')],ch:[{t:'走進教室',next:'c1'}]};
+N.r2.ch.forEach(c=>c.next='h0');
+N.d1.bg='sofa';N.d1.steps[3].sc='dinner';
+N.d3.bg=N.fin.bg='bedroom';N.hlp.bg='bed';
+N.c4.ch[1].sc='wc';UK[3].sc='shop';
+const HS={'🚰':'sink','🪥':'sink','🧻':'desk','🔙':'corner'};
+function setScene(k,t){if(!t)curBg=k;const sc=$('scene');sc.innerHTML=ART[k]||ART[curBg]||ART.home;amb(k)}
+function lbOf(id){const m=[['bk','騎車路上'],['sh','飲料店'],['d1','晚餐與家人'],['d2','滑社群'],['d3','睡前失眠'],['b','早餐'],['t','廁所鏡前'],['c','教室'],['l','食堂']].find(x=>id.startsWith(x[0]));return m?m[1]:curLb}
+let ambS=null,ambI=null;
+function amb(k){if(!ac)return;try{ambS&&ambS.stop()}catch(e){}clearInterval(ambI);
+ const C={home:[400,'lowpass',.05],mirror:[2500,'bandpass',.03,'drip'],class:[900,'bandpass',.06],cafe:[1000,'bandpass',.07],wc:[250,'lowpass',.05,'drip'],bike:[1500,'lowpass',.1],shop:[1100,'bandpass',.06,'beep'],dinner:[500,'lowpass',.04],bed:[200,'lowpass',.03,'tick'],night:[180,'lowpass',.03,'tick'],room:[250,'lowpass',.03]}[k]||[300,'lowpass',.03];
+ const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;const fl=ac.createBiquadFilter();fl.type=C[1];fl.frequency.value=C[0];const g=ac.createGain();g.gain.value=C[2];s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start();ambS=s;
+ if(C[3]){const fr={drip:1800,beep:880,tick:600}[C[3]];ambI=setInterval(()=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=fr;o.connect(q);q.connect(ac.destination);q.gain.setValueAtTime(.05,ac.currentTime);q.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.start();o.stop(ac.currentTime+.2)},C[3]==='tick'?1000:3500)}}
+function flash(a,cb){const e=$('fl');e.style.display='flex';$('btns').innerHTML='';$('txt').innerHTML='';let k=0;const t=setInterval(()=>{e.textContent=a[k%a.length];k++;if(k>=a.length*2){clearInterval(t);e.style.display='none';cb()}},650)}
+const CM=[['留言 A','現在是隨隨便便都有病嗎，喜歡把東西用得整齊、愛乾淨就有病，會不會太誇張？'],['留言 B','我朋友每次說我是不是強迫症，我都把它看成一種肯定，我是不是也該去掛號？'],['留言 C','不要想那麼多就不會確診，自己造成的。'],['留言 D','看到有些貼文根本不到強迫症的程度卻很愛講，每次滑到都很不爽。'],['留言 E','@留言D 那麼敏感去用舒酸定洗澡。'],['留言 F','自己太神經質。'],['留言 G','我家人就有，真的不是愛乾淨而已，很辛苦。']];
+$('ph').innerHTML='<div style="font-weight:700;border-bottom:1px solid #ddd;padding-bottom:6px">Threads</div><div style="padding:8px 0;border-bottom:1px solid #ddd"><b>mochi.log</b><p>我原本以為自己只是比較龜毛而已，沒想到去看醫生確診強迫症。</p><small style="color:#888">♡ 2,314　💬 '+CM.length+'</small></div>'+CM.map(c=>'<div style="padding:6px 0;border-bottom:1px solid #eee"><b>'+c[0]+'</b><p>'+c[1]+'</p></div>').join('');
+/* engine */
+function show(s){const t=$('txt');t.className=s.w==='OS'?'os':'';t.innerHTML=(s.w?`<span class="who">${s.w==='OS'?'內心獨白':s.w}</span>`:'')+s.say}
+function btns(list){const b=$('btns');b.innerHTML='';list.forEach(x=>{const e=document.createElement('button');e.textContent='[ '+x.t+' ]';e.onclick=()=>{if(locked)return;x.f()};e.disabled=locked;b.appendChild(e)})}
+function play(steps,done){steps=steps||[];let i=0;(function nx(){if(i>=steps.length){done();return}const s=steps[i++];if(s.fl){flash(s.fl,nx);return}if(s.sc)setScene(s.sc,1);if(s.ph)$('ph').style.display='block';addA(s.a);addI(s.i);show(s);btns([{t:'繼續',f:nx}])})()}
+function hand(p,cb){if(!p){cb();return}$('btns').innerHTML='';$('prop').textContent=p;const h=$('hand');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');setTimeout(cb,1500)}
+function go(id){const n=N[id];if(n.bg)curBg=n.bg;$('ph').style.display='none';$('btns').innerHTML='';$('txt').innerHTML='';$('fade').style.opacity=1;setTimeout(()=>{
+ setScene(curBg);curLb=lbOf(id);$('scene').style.animation='none';void $('scene').offsetWidth;$('scene').style.animation='';
+ $('cam').className=n.cls||'';$('fade').style.opacity=0;
+ setTimeout(()=>play(n.steps,()=>{
+  if(n.ending){finish();return}
+  btns(n.ch.map(c=>({t:c.t,f:()=>choose(c)})))}),800)},850)}
+function choose(c){if(c.k==='c')comp++;if(c.k==='r')res++;const sc=c.sc||HS[c.hand];if(sc)setScene(sc,1);
+ hand(c.hand,()=>{addA(c.a);addI(c.i);if(I>=100&&c.i>=100)I=100;upd();play(c.res,()=>{let x=c.next;if(I>=100&&!helped&&!/^(hlp|zt)$/.test(x)){helped=1;x='hlp'}go(x)})})}
+function finish(){$('btns').innerHTML='';setTimeout(()=>{$('fade').style.opacity=1;setTimeout(()=>{const e=$('end');e.style.display='flex';
+ const pk=Object.entries(PK).sort((x,y)=>y[1]-x[1])[0],n=Math.min(H.length,150),h=Array.from({length:n},(_,i)=>H[Math.floor(i*(H.length-1)/Math.max(1,n-1))]);
+ const pl=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${h.map((v,i)=>(i/Math.max(1,n-1)*600).toFixed(1)+','+(100-v[k]).toFixed(1)).join(' ')}"/>`;
+ e.innerHTML=`<div class="w"><h2>今天，你走完了這一天</h2><p>以下只是這次遊玩的紀錄，不代表診斷，也不是對你的評分。</p>
+ <div class="st"><div><em>${comp}</em>執行強迫行為</div><div><em>${res}</em>選擇不執行強迫行為</div></div>
+ <div class="st" style="margin-top:10px"><div><em>${Math.round(A)}%</em>最終焦慮感</div><div><em>${Math.round(I)}%</em>最終病識感</div></div>
+ <p>這一天最容易出現焦慮的情境：<b>${pk?pk[0]+'（最高 '+Math.round(pk[1])+'%）':'無'}</b></p>
+ <svg viewBox="0 0 600 100" style="width:100%;background:#ffffff0d;border-radius:8px">${pl(0,'#c8473b')}${pl(1,'#7fb59a')}</svg><p style="font-size:12px;color:var(--mute)">紅線：焦慮感　綠線：病識感</p>
+ <h3>強迫思考（Obsessions）</h3><p>反覆出現、難以控制且令人感到焦慮的念頭、衝動或意象。例如：擔心接觸到污染物、擔心不小心傷害他人、反覆懷疑自己是否犯錯、擔心沒完成某件事會造成不好的後果。</p>
+ <h3>強迫行為（Compulsions）</h3><p>為了降低焦慮或避免想像中的不幸，而反覆執行的行為或心理活動。例如：反覆洗手、反覆檢查物品、反覆確認自己是否做錯事、在心中不斷重複某些念頭。</p>
+ <h3>強迫症的循環</h3><p style="background:#ffffff12;padding:10px;border-radius:8px">強迫思考 → 焦慮增加 → 執行強迫行為 → 暫時獲得安心 → 新的強迫思考再次出現</p><p>短暫的焦慮緩解會讓人更容易在下一次焦慮時重複相同行為，這是負增強的機制，使循環得以維持。</p>
+ <h3>治療方式</h3><p>認知行為治療（CBT）及暴露與反應預防（ERP）可以在專業人員協助下，逐步面對引發焦慮的情境，練習不依賴強迫行為來處理不安。治療需依個人症狀與承受程度安排，不能要求患者單靠意志力立刻停止所有行為。病識感提高也不代表症狀立刻消失。如果你或身邊的人有類似困擾，建議諮詢精神科醫師或臨床心理師。</p>
+ <p style="text-align:center"><button onclick="location.reload()">[ 重新開始 ]</button></p></div>`;},900)},800)}
+$('go').onclick=()=>{try{ac=new (window.AudioContext||window.webkitAudioContext)();beat()}catch(e){}
+ $('start').style.display='none';amb('room');$('scene').innerHTML=ART.room;upd();
+ const st=$('stage');st.classList.add('open');$('fade').style.opacity=0;
+ setTimeout(()=>{$('lt').style.display=$('lb').style.display='none';play(N.room.steps,()=>btns(N.room.ch.map(c=>({t:c.t,f:()=>go(c.next)}))))},3300)};
+upd();setInterval(()=>{if(!locked&&A>0){A=Math.max(0,A-.6);upd()}},2000);
+</script>
+</body>
+</html>
